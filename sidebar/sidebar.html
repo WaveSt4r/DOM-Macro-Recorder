@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DOM Macro Recorder</title>
+  <link rel="stylesheet" href="sidebar.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">EDGE AUTOMATION</div>
+      <h1>Macro recorder</h1>
+    </div>
+    <div class="topbar-actions">
+      <button id="theme-button" class="icon-button theme-button" type="button" title="Switch to dark mode" aria-label="Switch to dark mode"></button>
+      <button id="settings-button" class="icon-button settings-button" type="button" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M9.21 5.26 10.11 4.95 10.37 2.74 13.63 2.74 13.89 4.95 14.79 5.26 15.65 5.68 17.39 4.3 19.7 6.61 18.32 8.35 18.74 9.21 19.05 10.11 21.26 10.37 21.26 13.63 19.05 13.89 18.74 14.79 18.32 15.65 19.7 17.39 17.39 19.7 15.65 18.32 14.79 18.74 13.89 19.05 13.63 21.26 10.37 21.26 10.11 19.05 9.21 18.74 8.35 18.32 6.61 19.7 4.3 17.39 5.68 15.65 5.26 14.79 4.95 13.89 2.74 13.63 2.74 10.37 4.95 10.11 5.26 9.21 5.68 8.35 4.3 6.61 6.61 4.3 8.35 5.68Z"/>
+          <circle cx="12" cy="12" r="3.25"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="library-panel panel">
+      <div class="panel-heading">
+        <div>
+          <div class="eyebrow">YOUR WORKFLOWS</div>
+          <h2>Macro library</h2>
+        </div>
+        <button id="create-button" class="primary small">+ Create macro</button>
+      </div>
+      <div id="macro-list" class="macro-list" aria-live="polite"></div>
+    </aside>
+
+    <section class="editor-panel panel">
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon">◇</div>
+        <h2>Your next workflow starts here</h2>
+        <p>Create a macro, record a few interactions, then replay them whenever you need.</p>
+        <button id="empty-create-button" class="primary">Create your first macro</button>
+      </div>
+
+      <div id="editor" hidden>
+        <div class="editor-heading">
+          <div class="editor-title">
+            <div class="eyebrow">MACRO EDITOR</div>
+            <input id="macro-name" class="macro-name" aria-label="Macro name">
+          </div>
+          <button id="delete-macro" class="danger-quiet" title="Delete macro">Delete</button>
+        </div>
+        <div class="config-row">
+          <label class="field shortcut-field">
+            <span>Keyboard shortcut</span>
+            <input id="macro-shortcut" placeholder="Press keys, e.g. Ctrl+Alt+1" autocomplete="off">
+          </label>
+          <label class="field repetitions-field">
+            <span>Repetitions</span>
+            <input id="macro-repetitions" type="number" min="1" max="100">
+          </label>
+        </div>
+        <div id="status-banner" class="status-banner" hidden></div>
+        <div class="control-row">
+          <button id="record-button" class="record-button">● <span>Record</span></button>
+          <button id="stop-record-button" class="secondary" disabled>Stop recording</button>
+          <button id="play-button" class="primary">▶ Play</button>
+          <button id="stop-play-button" class="secondary" disabled>Stop</button>
+        </div>
+        <div id="progress-wrap" class="progress-wrap" hidden>
+          <div class="progress-caption"><span id="progress-label">Preparing…</span><span id="progress-count"></span></div>
+          <progress id="progress" max="100" value="0"></progress>
+        </div>
+        <div class="actions-heading">
+          <div>
+            <h2>Actions <span id="action-count" class="count-pill">0</span></h2>
+            <p>Drag to reorder. Delays run after each action.</p>
+          </div>
+          <div class="action-add">
+            <select id="new-action-type" aria-label="Action type">
+              <option value="click">◎ Click element</option>
+              <option value="clickCoordinates">⌖ Click in coordinates</option>
+              <option value="setValue">Set input value</option>
+              <option value="pressKey">Press key</option>
+              <option value="selectOption">Select option</option>
+              <option value="wait">Wait duration</option>
+              <option value="waitFor">Wait for element</option>
+              <option value="navigate">Navigate to URL</option>
+              <option value="scroll">Scroll to element</option>
+              <option value="submit">Submit form</option>
+            </select>
+            <button id="add-action" class="secondary small">Add</button>
+          </div>
+        </div>
+        <ol id="action-list" class="action-list"></ol>
+        <div class="limitation-note">Playback uses synthetic DOM events. Sites requiring trusted user input, native browser dialogs, or CAPTCHA interaction may not be automatable.</div>
+      </div>
+    </section>
+  </main>
+  <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+    <div class="settings-header">
+      <div>
+        <div class="eyebrow">PREFERENCES</div>
+        <h2 id="settings-title">Settings</h2>
+      </div>
+      <button id="settings-close-button" class="icon-button settings-close" type="button" aria-label="Close settings" title="Close settings">×</button>
+    </div>
+    <div class="settings-content">
+      <section class="settings-section" aria-labelledby="data-settings-title">
+        <h3 id="data-settings-title">Macro data</h3>
+        <p>Export or import your macros as a JSON file.</p>
+        <div class="settings-actions">
+          <button id="export-button" class="secondary" type="button">Export JSON</button>
+          <label class="secondary settings-import">
+            Import JSON
+            <input id="import-file" type="file" accept="application/json,.json" hidden>
+          </label>
+        </div>
+      </section>
+      <section class="settings-section" aria-labelledby="excluded-sites-title">
+        <h3 id="excluded-sites-title">Excluded websites</h3>
+        <p>Recording is disabled on these domains and their subdomains.</p>
+        <form id="excluded-site-form" class="excluded-site-form">
+          <input id="excluded-site-input" type="text" autocomplete="off" placeholder="example.com" aria-label="Website domain to exclude">
+          <button class="primary small" type="submit">Add</button>
+        </form>
+        <ul id="excluded-sites-list" class="excluded-sites-list" aria-live="polite"></ul>
+        <div class="hint">Password and payment fields are always excluded from recording.</div>
+      </section>
+      <p id="settings-message" class="settings-message" role="status" aria-live="polite"></p>
+    </div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="panel.js"></script>
+</body>
+</html>
